@@ -1,70 +1,75 @@
+#put the video in here
+#example: videopath = 'test.mp4'
+videopath = 'test.mp4'
+
+
+
+
+
+
+
+
+
 import cv2
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 font = ImageFont.truetype('consola.ttf', 10)
-st = "@#W$?!abc;:+=-." #9-wid 15-high
+st = "@#W$?!abc;:+=-." #9-wid 16-high
+windowsize = (1920, 1080)
+pixels = (120, 67)
 def main():
 
 
-    VideoHere = cv2.VideoCapture('test2.mp4')#put the video and is extension in here between ''
+    VideoHere = cv2.VideoCapture(videopath)
     if not VideoHere.isOpened():
         sys.exit("potato is not cooked")
-    
-    video_to_string(VideoHere)
-
+    video_to_frames(VideoHere)
 
     VideoHere.release()
     cv2.destroyAllWindows()
 
-def video_to_string(vid, sizefunc=[4,4], windowsize=(1000, 1000)): #the sizefunc is the size of the image in the window length-width
+def video_to_frames(vid): #the sizefunc is the size of the image in the window length-width
+    
+    video = cv2.VideoWriter("potato_video.avi", cv2.VideoWriter_fourcc(*'MJPG'), 20, windowsize)
+    
+
     while True:
         check, frame = vid.read()
 
-        sh = frame.shape
-        sh2 = (int(sh[1]*9/(sizefunc[0])), int(sh[0]*15/(sizefunc[1])))
-        pixels = (100, 100)
-
         if not check:
             break
-
         
         frame = cv2.resize(frame, pixels)
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         #frame = cv2.equalizeHist(frame)
         
-        
-        y = 0
-        x = 0
+        image = Image.new("RGB", windowsize, (255,255,255))
+        draw = ImageDraw.Draw(image)
         inner = ""
-        outer = ""
+        x = 0
         for i in frame:
-            y = 0
             for o in i:
 
-                numb = o/26
+                numb = ((o)/255)*15
                 inner += st[int(numb)]
-
-                y+=1
-            outer += inner +"\n"
+            draw.text((0, x), inner, fill=(0,0,0), font=font)
+            x+=14
             inner = ""
-            x+=1
         
-        image = Image.new("RGB", sh2, (255, 255, 255))
-        draw = ImageDraw.Draw(image)
-        draw.multiline_text((0, 0), outer, fill=(0,0,0), font=font)
+        
+        
 
 
         newframe = np.array(image)
+        video.write(newframe)
 
-        newframe = cv2.cvtColor(newframe, cv2.COLOR_RGB2BGR)
-
-        newframe = cv2.resize(newframe, windowsize)
-
-        cv2.imshow("IhatePy", newframe)
 
         if cv2.waitKey(25) & 0xFF == ord('q'):
             break
+    
+
+
 
 if __name__ == "__main__":
     main()
